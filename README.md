@@ -278,3 +278,11 @@ When all keys collide, operations may need to examine all n entries. Since the b
 The size() method returns the entry counter, and bucketCount() returns the outer vector size.
 Space complexity: O(n + m), where n is the number of entries and m is the number of buckets, using the standard table-storage model.
 These bounds assume constant-cost key comparisons and stored-value operations.
+
+## AI Use
+
+I used ChatGPT to understand hashing and collisions, adapt the classroom example, and assist with the tests and documentation.
+
+I kept the instructor's header and adapted std::erase_if() to remove only the matching key. The three-bucket test confirmed that deleting key 5 preserved keys 2 and 8.
+
+I learned that different keys can share a bucket, while a repeated key updates its existing value without increasing the size. I verified the program in GitHub Codespaces, where all 6 student tests and 94 public checks passed.
