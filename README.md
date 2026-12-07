@@ -210,3 +210,71 @@ Actual output:
 Result: PASS
 
 The supplied public tests were kept separate from the student tests.
+
+## Analysis Questions
+
+### 1. Which of the four classroom keys collide with 7 buckets? Show their hash calculations. Explain why that differs from inserting key 17 twice.
+
+- 10 % 7 = 3
+- 17 % 7 = 3
+- 11 % 7 = 4
+- 24 % 7 = 3
+
+Keys 10, 17, and 24 collide because they share bucket 3. Inserting key 17 twice is different because it updates an existing value without increasing the size.
+
+### 2. Explain how deleting 17 preserves 10 and 24 in your chaining implementation. Point to the relevant code.
+
+In RoomDictionary.cpp, erase() uses std::erase_if() with the following condition:
+
+```cpp
+return entry.first == key;
+```
+
+Only the entry with key 17 matches this condition. Keys 10 and 24 remain in the bucket, and the entry count decreases from 4 to 3.
+
+### 3. For a separate table with 7 slots and linear probing, insert keys 10, 17, 11, and 24 in that order. Draw slots 0–6. Delete 17 using a tombstone. Trace the slot numbers checked while looking up 24 and explain why lookup continues through the tombstone. This question is a written trace, not a second implementation.
+
+| Key | Slots Checked | Final Slot |
+| --- | --- | --- |
+| 10 | 3 | 3 |
+| 17 | 3, 4 | 4 |
+| 11 | 4, 5 | 5 |
+| 24 | 3, 4, 5, 6 | 6 |
+
+After insertion:
+
+```text
+Slot:  0      1      2      3   4   5   6
+Key:   Empty  Empty  Empty  10  17  11  24
+```
+
+After deleting 17:
+
+```text
+Slot:  0      1      2      3   4          5   6
+Key:   Empty  Empty  Empty  10  Tombstone  11  24
+```
+
+Finding key 24: 3 -> 4 -> 5 -> 6.
+
+The search continues through the tombstone because stopping at slot 4 would incorrectly report that key 24 is missing.
+
+### 4. Compute the load factor after the four original insertions using alpha = entries / buckets. State the expected cost of put/find/erase with a well-distributed hash and controlled load factor, and the worst case when keys all collide. Explain how that applies to this fixed-capacity table as more entries are added. Include time bounds for size and bucketCount and O(n + m) table space, with n entries and m buckets.
+
+Load factor:
+
+alpha = n / m = 4 / 7 = 0.57 (approximately)
+
+| Operation | Expected Time | Worst Case |
+| --- | --- | --- |
+| put() | O(1) amortized | O(n) |
+| find() | O(1) | O(n) |
+| erase() | O(1) | O(n) |
+| size() | O(1) | O(1) |
+| bucketCount() | O(1) | O(1) |
+
+With a well-distributed hash function, bucket searches take expected O(1 + alpha) time, which is O(1) when the load factor is controlled.
+When all keys collide, operations may need to examine all n entries. Since the bucket count is fixed, adding more entries increases the load factor and can make operations slower.
+The size() method returns the entry counter, and bucketCount() returns the outer vector size.
+Space complexity: O(n + m), where n is the number of entries and m is the number of buckets, using the standard table-storage model.
+These bounds assume constant-cost key comparisons and stored-value operations.
