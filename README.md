@@ -79,21 +79,134 @@ Expected size: 3
 
 The deletion should return true. Keys 10 and 24 should remain in bucket 3.
 
+### Final Implementation
+
+The implementation follows the initial plan using a vector of vectors of key-value pairs.
+
+I adapted the RoomDirectory example from the Week 12 Dictionary ADT and Hashing lesson provided by the instructor.
+
+The main changes were:
+
+- Changed the class name to RoomDictionary.
+- Replaced the fixed std::array with a vector of buckets to support different bucket counts.
+- Added a constructor to initialize the requested number of buckets.
+- Changed put() to return a boolean value.
+- Added entryCount_ to track the number of entries.
+- Added size() and bucketCount().
+- Kept std::optional for lookup results.
+- Adapted std::erase_if() to update the entry counter after a successful deletion.
+
 ## How to Compile
 
-Pending implementation.
+The program was compiled and tested using GitHub Codespaces with g++ 13.3.0 and C++23.
+
+### Main Program
+
+```bash
+g++ -std=c++23 -Wall -Wextra -pedantic main.cpp RoomDictionary.cpp -o room_directory
+```
+
+### Student Tests
+
+```bash
+g++ -std=c++23 -Wall -Wextra -pedantic -I. tests/student_tests.cpp RoomDictionary.cpp -o student_tests
+```
 
 ## How to Run
 
-Pending implementation.
+### Main Program
+
+```bash
+./room_directory
+```
+
+### Student Tests
+
+```bash
+./student_tests
+```
+
+### Public Validator
+
+```bash
+python validate.py
+```
+
+For Windows PowerShell, run the compiled programs using:
+
+```powershell
+.\room_directory.exe
+.\student_tests.exe
+```
 
 ## Tests and Results
 
-Pending testing.
+### Console Demonstration
 
-## Analysis Questions
+| Input / Operation | Expected Result | Actual Result | Size | Status |
+| --- | --- | --- | --- | --- |
+| Initial dictionary | Empty | Empty | 0 | PASS |
+| Put 10, Library | true, bucket 3 | true, bucket 3 | 1 | PASS |
+| Put 17, Tutoring | true, bucket 3 | true, bucket 3 | 2 | PASS |
+| Put 11, Cafeteria | true, bucket 4 | true, bucket 4 | 3 | PASS |
+| Put 24, Computer Lab | true, bucket 3 | true, bucket 3 | 4 | PASS |
+| Find 17 | Tutoring | Tutoring | 4 | PASS |
+| Find 31 | No value | No value | 4 | PASS |
+| Put 17, Math Center | false, Math Center | false, Math Center | 4 | PASS |
+| Erase 17 | true | true | 3 | PASS |
+| Find 17 | No value | No value | 3 | PASS |
+| Find 10 | Library | Library | 3 | PASS |
+| Find 24 | Computer Lab | Computer Lab | 3 | PASS |
+| Erase 17 again | false | false | 3 | PASS |
+| Put 17, Advising | true, Advising | true, Advising | 4 | PASS |
 
-Pending implementation.
+All console demonstration results matched the expected results.
 
-## AI Use
+### Student Tests
 
+| Test | Input | Expected Result | Actual Result | Status |
+| --- | --- | --- | --- | --- |
+| 1. Empty dictionary | Find and erase key 99 | No value, false, size 0 | No value, false, size 0 | PASS |
+| 2. Classroom sequence | Keys 10, 17, 11, 24 | Correct insertion, lookup, update, deletion and reinsertion | All expected operations verified; final size 4 | PASS |
+| 3. Three buckets | Insert 2, 5, 8; erase 5 | Keys 2 and 8 remain, size 2, capacity 3 | Keys 2 and 8 remain, size 2, capacity 3 | PASS |
+| 4. Zero and empty string | Key 0 with Reception; key 7 with an empty string | Both entries found; missing key 14 returns no value | Both entries found; missing key 14 returns no value | PASS |
+| 5. One bucket | Insert 100, 200, 300; update 200; erase 100 | Keys 200 and 300 remain, size 2, capacity 1 | Keys 200 and 300 remain, size 2, capacity 1 | PASS |
+| 6. Independent objects | Insert key 10 into two dictionaries; erase from the first | First size 0, second size 1; second value unchanged | First size 0, second size 1; second value unchanged | PASS |
+
+### Changed-Input Case
+
+I tested a dictionary with only one bucket using keys 100, 200, and 300.
+
+Prediction:
+
+All three keys will map to bucket 0 because every key modulo 1 is zero.
+
+Updating key 200 to Research Lab should return false and keep the size at 3.
+
+Deleting key 100 should return true and leave keys 200 and 300 in the dictionary with a final size of 2.
+
+Actual result:
+
+The student test passed. All three entries were stored in the same bucket, the update preserved the entry count, and deleting key 100 preserved the other two entries.
+
+The bucket count remained fixed at 1.
+
+**Result:** 6/6 student tests passed.
+
+### Public Validator Output
+
+Command:
+
+```bash
+python validate.py
+```
+
+Actual output:
+
+```text
+94/94 public checks passed
+```
+
+Result: PASS
+
+The supplied public tests were kept separate from the student tests.
